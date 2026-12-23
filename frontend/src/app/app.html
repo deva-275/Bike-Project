@@ -1,0 +1,16 @@
+<header class="topbar">
+  <a routerLink="/" class="brand">🏍️ Prasad Two-Wheeler Consultancy</a>
+  <nav>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Shop</a>
+    @if (auth.loggedIn()) {
+      <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/admin/bikes" routerLinkActive="active">Bikes</a>
+      <a routerLink="/admin/bikes/new" class="btn-small">+ Add bike</a>
+      <button type="button" class="link" (click)="logout()">Logout</button>
+    }
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>

@@ -1,0 +1,39 @@
+<section class="hero">
+  <h1>{{ shop.shopName }}</h1>
+  <p>Quality two-wheelers at fair prices. Browse what is available right now.</p>
+  <p class="contact">📞 {{ shop.shopPhone }} &nbsp;·&nbsp; 📍 {{ shop.shopAddress }}</p>
+</section>
+
+@if (loading()) {
+  <p class="center muted">Loading bikes…</p>
+} @else if (error()) {
+  <p class="center error">{{ error() }}</p>
+} @else if (bikes().length === 0) {
+  <p class="center muted">No bikes are available at the moment. Please check back soon.</p>
+} @else {
+  <div class="catalog">
+    @for (b of bikes(); track b.id) {
+      <article class="card">
+        @if (photo(b); as src) {
+          <img [src]="src" [alt]="b.title" loading="lazy" />
+        } @else {
+          <div class="no-photo">No photo</div>
+        }
+        <div class="card-body">
+          <h3>{{ b.title }}</h3>
+          @if (meta(b)) {
+            <p class="muted">{{ meta(b) }}</p>
+          }
+          @if (b.description) {
+            <p>{{ b.description }}</p>
+          }
+          @if (b.askingPrice > 0) {
+            <p class="price">{{ b.askingPrice | currency:'INR':'symbol':'1.0-0':'en-IN' }}</p>
+          } @else {
+            <p class="price ask">Call for price</p>
+          }
+        </div>
+      </article>
+    }
+  </div>
+}

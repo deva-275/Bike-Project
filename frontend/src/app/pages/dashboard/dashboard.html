@@ -1,0 +1,118 @@
+<h2>Business dashboard</h2>
+
+<section class="panel filters">
+  <div class="presets">
+    <button type="button" [class.active]="preset === 'all'" (click)="setPreset('all')">All time</button>
+    <button type="button" [class.active]="preset === 'month'" (click)="setPreset('month')">This month</button>
+    <button type="button" [class.active]="preset === 'quarter'" (click)="setPreset('quarter')">Last 3 months</button>
+    <button type="button" [class.active]="preset === 'year'" (click)="setPreset('year')">This year</button>
+  </div>
+  <label>From <input type="date" name="from" [(ngModel)]="from" (change)="customRange()" /></label>
+  <label>To <input type="date" name="to" [(ngModel)]="to" (change)="customRange()" /></label>
+</section>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (data(); as d) {
+  <section class="banner" [class.profit]="d.result === 'PROFIT'" [class.loss]="d.result === 'LOSS'">
+    <strong>{{ d.result }}</strong>
+    <span>
+      Profit on sold bikes:
+      <b>{{ d.sales.profit | currency:'INR':'symbol':'1.0-0':'en-IN' }}</b>
+    </span>
+    <span>Margin: <b>{{ d.profitMarginPercent }}%</b></span>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <span class="label">Bikes bought</span>
+      <span class="value">{{ d.purchases.count }}</span>
+      <span class="sub">Invested {{ d.purchases.amount | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Bikes sold</span>
+      <span class="value">{{ d.sales.count }}</span>
+      <span class="sub">Revenue {{ d.sales.revenue | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Cost of sold bikes</span>
+      <span class="value">{{ d.sales.costOfSold | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span>
+      <span class="sub">Purchase + extra costs</span>
+    </div>
+    <div class="stat" [class.pos]="d.sales.profit >= 0" [class.neg]="d.sales.profit < 0">
+      <span class="label">Profit / (loss)</span>
+      <span class="value">{{ d.sales.profit | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span>
+      <span class="sub">Sales minus cost</span>
+    </div>
+    <div class="stat" [class.neg]="d.cash.net < 0" [class.pos]="d.cash.net >= 0">
+      <span class="label">Cash position</span>
+      <span class="value">{{ d.cash.net | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span>
+      <span class="sub">Money in {{ d.cash.moneyIn | currency:'INR':'symbol':'1.0-0':'en-IN' }} · out {{ d.cash.moneyOut | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span>
+    </div>
+    <div class="stat">
+      <span class="label">Stock on hand</span>
+      <span class="value">{{ d.stock.count }} bikes</span>
+      <span class="sub">Money tied up {{ d.stock.value | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Best-selling models</h3>
+    @if (d.bestSellingModels.length === 0) {
+      <p class="muted">No sales in this period yet.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr><th>Model</th><th class="num">Units sold</th><th class="num">Revenue</th><th class="num">Profit</th></tr>
+        </thead>
+        <tbody>
+          @for (m of d.bestSellingModels; track m.model) {
+            <tr>
+              <td>{{ m.model }}</td>
+              <td class="num">{{ m.unitsSold }}</td>
+              <td class="num">{{ m.revenue | currency:'INR':'symbol':'1.0-0':'en-IN' }}</td>
+              <td class="num" [class.pos]="m.profit >= 0" [class.neg]="m.profit < 0">
+                {{ m.profit | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <section class="panel">
+    <h3>Monthly trend</h3>
+    @if (d.monthly.length === 0) {
+      <p class="muted">No activity in this period.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th><th class="num">Bought</th><th class="num">Invested</th>
+            <th class="num">Sold</th><th class="num">Revenue</th><th class="num">Profit</th><th>Revenue bar</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of d.monthly; track m.month) {
+            <tr>
+              <td>{{ m.month }}</td>
+              <td class="num">{{ m.bought }}</td>
+              <td class="num">{{ m.invested | currency:'INR':'symbol':'1.0-0':'en-IN' }}</td>
+              <td class="num">{{ m.sold }}</td>
+              <td class="num">{{ m.revenue | currency:'INR':'symbol':'1.0-0':'en-IN' }}</td>
+              <td class="num" [class.pos]="m.profit >= 0" [class.neg]="m.profit < 0">
+                {{ m.profit | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </td>
+              <td><div class="bar" [style.width.%]="barWidth(m.revenue)"></div></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+} @else if (loading()) {
+  <p class="muted">Loading…</p>
+}

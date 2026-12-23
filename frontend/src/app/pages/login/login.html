@@ -1,0 +1,14 @@
+<section class="panel narrow">
+  <h2>Admin login</h2>
+  <p class="muted">Enter the admin key set on the server. Customers do not need to log in.</p>
+
+  <form (ngSubmit)="login()">
+    <input type="password" name="key" [(ngModel)]="key" placeholder="Admin key"
+           autocomplete="current-password" required />
+    <button type="submit" [disabled]="busy()">{{ busy() ? 'Checking…' : 'Login' }}</button>
+  </form>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+</section>

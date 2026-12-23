@@ -1,0 +1,120 @@
+<div class="page-head">
+  <h2>Bikes</h2>
+  <a routerLink="/admin/bikes/new" class="btn">+ Add bike</a>
+</div>
+
+<section class="panel filters">
+  <label>Date filter by
+    <select name="dateBy" [(ngModel)]="dateBy" (change)="load()">
+      <option value="purchase">Purchase date</option>
+      <option value="sale">Sale date</option>
+    </select>
+  </label>
+  <label>From <input type="date" name="from" [(ngModel)]="from" (change)="load()" /></label>
+  <label>To <input type="date" name="to" [(ngModel)]="to" (change)="load()" /></label>
+  <label>Status
+    <select name="status" [(ngModel)]="status" (change)="load()">
+      <option value="">All</option>
+      <option value="InStock">In stock</option>
+      <option value="Sold">Sold</option>
+    </select>
+  </label>
+  <label>Search
+    <input type="search" name="search" [(ngModel)]="search" (keyup.enter)="load()" placeholder="Title, model, customer" />
+  </label>
+  <div class="filter-actions">
+    <button type="button" (click)="load()">Apply</button>
+    <button type="button" class="ghost" (click)="clearFilters()">Clear</button>
+  </div>
+</section>
+
+<section class="stats small">
+  <div class="stat"><span class="label">Bikes shown</span><span class="value">{{ totals().count }}</span></div>
+  <div class="stat"><span class="label">Invested</span><span class="value">{{ totals().invested | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span></div>
+  <div class="stat"><span class="label">Sold</span><span class="value">{{ totals().soldCount }}</span></div>
+  <div class="stat"><span class="label">Revenue</span><span class="value">{{ totals().revenue | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span></div>
+  <div class="stat" [class.pos]="totals().profit >= 0" [class.neg]="totals().profit < 0">
+    <span class="label">Profit / (loss)</span>
+    <span class="value">{{ totals().profit | currency:'INR':'symbol':'1.0-0':'en-IN' }}</span>
+  </div>
+</section>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p class="muted">Loading…</p>
+} @else if (bikes().length === 0) {
+  <p class="muted">No bikes match these filters.</p>
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Photo</th>
+          <th>Bike</th>
+          <th>Bought</th>
+          <th class="num">Cost</th>
+          <th>Sold</th>
+          <th class="num">Sale price</th>
+          <th class="num">Profit</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (b of bikes(); track b.id) {
+          <tr>
+            <td>
+              @if (photo(b); as src) {
+                <img class="thumb" [src]="src" [alt]="b.title" />
+              } @else {
+                <div class="thumb empty">—</div>
+              }
+            </td>
+            <td>
+              <strong>{{ b.title }}</strong>
+              @if (b.model) { <div class="muted small-text">{{ b.model }}</div> }
+              @if (b.description) { <div class="small-text">{{ b.description }}</div> }
+            </td>
+            <td>
+              {{ b.purchaseDate | date:'dd MMM yyyy' }}
+              @if (b.boughtFrom) { <div class="muted small-text">from {{ b.boughtFrom }}</div> }
+            </td>
+            <td class="num">{{ cost(b) | currency:'INR':'symbol':'1.0-0':'en-IN' }}</td>
+            <td>
+              @if (b.sale; as s) {
+                {{ s.saleDate | date:'dd MMM yyyy' }}
+                <div class="muted small-text">to {{ s.customerName }}</div>
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
+            <td class="num">
+              @if (b.sale; as s) {
+                {{ s.salePrice | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              } @else {
+                <span class="muted">Ask {{ b.askingPrice > 0 ? (b.askingPrice | currency:'INR':'symbol':'1.0-0':'en-IN') : '—' }}</span>
+              }
+            </td>
+            <td class="num" [class.pos]="(profit(b) ?? 0) >= 0" [class.neg]="(profit(b) ?? 0) < 0">
+              @if (profit(b) !== null) {
+                {{ profit(b) | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              } @else {
+                <span class="muted">—</span>
+              }
+            </td>
+            <td>
+              <span class="badge" [class.sold]="b.status === 'Sold'">{{ b.status === 'Sold' ? 'Sold' : 'In stock' }}</span>
+            </td>
+            <td class="actions">
+              <a [routerLink]="['/admin/bikes', b.id]">Edit / Sell</a>
+              <button type="button" class="link danger-text" (click)="remove(b)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

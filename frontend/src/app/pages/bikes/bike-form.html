@@ -1,0 +1,106 @@
+<div class="page-head">
+  <h2>{{ editingId() ? 'Edit bike' : 'Add a bike' }}</h2>
+  <a routerLink="/admin/bikes">← Back to bikes</a>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()" class="form-grid">
+  <section class="panel">
+    <h3>Bike details</h3>
+    <label>Title *
+      <input formControlName="title" placeholder="e.g. Honda Activa 5G 2019" />
+    </label>
+    <label>Model
+      <input formControlName="model" placeholder="e.g. Honda Activa" />
+    </label>
+    <label>Color
+      <input formControlName="color" />
+    </label>
+    <label>Description
+      <textarea formControlName="description" rows="4"></textarea>
+    </label>
+    <label>Photo (JPG, PNG or WEBP, max 3 MB)
+      <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFile($event)" />
+    </label>
+    @if (imagePreview(); as src) {
+      <img class="preview" [src]="src" alt="New photo preview" />
+    } @else if (currentPhoto(); as src) {
+      <img class="preview" [src]="src" alt="Current photo" />
+    }
+  </section>
+
+  <section class="panel">
+    <h3>Purchase (what we paid)</h3>
+    <label>Purchase date *
+      <input type="date" formControlName="purchaseDate" />
+    </label>
+    <label>Bought from
+      <input formControlName="boughtFrom" placeholder="Seller name" />
+    </label>
+    <label>Purchase price (₹) *
+      <input type="number" min="0" formControlName="purchasePrice" />
+    </label>
+    <label>Extra cost (₹) — repairs, papers, transport
+      <input type="number" min="0" formControlName="extraCost" />
+    </label>
+    <label>Asking price for customers (₹) — 0 shows "Call for price"
+      <input type="number" min="0" formControlName="askingPrice" />
+    </label>
+    <p class="muted">Total cost: <strong>{{ totalCost() | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong></p>
+
+    <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save bike' }}</button>
+  </section>
+</form>
+
+@if (bike(); as b) {
+  <section class="panel sale-panel">
+    <h3>Sale</h3>
+    @if (b.sale; as s) {
+      <p>
+        Sold on <strong>{{ s.saleDate | date:'dd MMM yyyy' }}</strong> to
+        <strong>{{ s.customerName }}</strong>
+        @if (s.customerPhone) { ({{ s.customerPhone }}) }
+        for <strong>{{ s.salePrice | currency:'INR':'symbol':'1.0-0':'en-IN' }}</strong>.
+      </p>
+      @if (s.customerAddress) { <p class="muted">{{ s.customerAddress }}</p> }
+      <p>
+        Profit:
+        <strong [class.pos]="profitOf(b) >= 0" [class.neg]="profitOf(b) < 0">
+          {{ profitOf(b) | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+        </strong>
+      </p>
+      <button type="button" class="danger" (click)="undoSale()">Undo sale</button>
+    } @else {
+      <form [formGroup]="sellForm" (ngSubmit)="sell()" class="form-grid">
+        <div>
+          <label>Sale date *
+            <input type="date" formControlName="saleDate" />
+          </label>
+          <label>Sale price (₹) *
+            <input type="number" min="0" formControlName="salePrice" />
+          </label>
+          <p class="muted">Expected profit:
+            <strong [class.pos]="expectedProfit() >= 0" [class.neg]="expectedProfit() < 0">
+              {{ expectedProfit() | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+            </strong>
+          </p>
+        </div>
+        <div>
+          <label>Customer name *
+            <input formControlName="customerName" />
+          </label>
+          <label>Customer phone
+            <input formControlName="customerPhone" />
+          </label>
+          <label>Customer address
+            <textarea formControlName="customerAddress" rows="2"></textarea>
+          </label>
+          <button type="submit">Mark as sold</button>
+        </div>
+      </form>
+    }
+  </section>
+}
