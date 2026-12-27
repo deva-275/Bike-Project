@@ -22,7 +22,7 @@ export const CATALOG: CatalogBike[] = [
     engine: '124 cc',
     type: 'Commuter',
     description: 'A comfortable everyday commuter with a smooth engine, strong mileage and easy maintenance for city riding.',
-    image: 'bikes/glamour.jpg'
+    image: 'bikes/glamour.png'
   },
   {
     id: 'honda-sp125',

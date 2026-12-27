@@ -1,0 +1,47 @@
+@if (bike(); as b) {
+  <a class="back" routerLink="/">← All bikes</a>
+
+  <section class="detail">
+    <div class="stage glass">
+      <div class="stage-head">
+        <span class="chip">3D view</span>
+        <span class="hint">Move your cursor or finger over the bike to tilt it</span>
+      </div>
+      <div class="viewer-box">
+        <app-photo-view [src]="b.image" [alt]="b.name + ' photo'" />
+      </div>
+    </div>
+
+    <div class="info glass">
+      <p class="type">{{ b.type }}</p>
+      <h1>{{ b.name }}</h1>
+      <p class="desc">{{ b.description }}</p>
+
+      <dl class="specs-grid">
+        <div><dt>Engine</dt><dd>{{ b.engine }}</dd></div>
+        <div><dt>Colour</dt><dd><span class="swatch" [style.background]="b.paint"></span>{{ b.color }}</dd></div>
+        <div><dt>Type</dt><dd>{{ b.type }}</dd></div>
+        <div><dt>Category</dt><dd>{{ b.kind === 'scooter' ? 'Scooter' : 'Motorcycle' }}</dd></div>
+      </dl>
+
+      <div class="cta">
+        <a class="btn grad" href="tel:+919573936707">📞 Call to enquire</a>
+        <span class="muted">Visit us: {{ shop.shopAddress }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="more">
+    <h2>Other models</h2>
+    <div class="chips">
+      @for (o of others; track o.id) {
+        <a class="chip-link" [routerLink]="['/bike', o.id]">{{ o.name }}</a>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="glass center narrow">
+    <h2>Bike not found</h2>
+    <a routerLink="/">Back to all bikes</a>
+  </div>
+}

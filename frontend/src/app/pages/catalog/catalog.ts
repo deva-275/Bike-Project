@@ -1,9 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CATALOG, CatalogBike } from '../../core/catalog-data';
 import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-catalog',
+  imports: [RouterLink],
   templateUrl: './catalog.html'
 })
 export class CatalogPage {

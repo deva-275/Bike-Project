@@ -1,13 +1,24 @@
-<section class="hero">
-  <span class="eyebrow">Trusted two-wheeler dealer</span>
-  <h1>{{ shop.shopName }}</h1>
-  <p>Motorcycles and scooters for every rider. Browse our current showroom list below.</p>
-  <p class="contact">Owner: <strong>{{ shop.shopOwner }}</strong></p>
-  <p class="contact">📞 <a href="tel:+919573936707">{{ shop.shopPhone }}</a> &nbsp;·&nbsp; 📍 {{ shop.shopAddress }}</p>
-  <div class="hero-actions">
-    <a class="btn hero-btn" href="tel:+919573936707">📞 Call now</a>
-    <a class="btn hero-btn ghost-light" href="#stock">View bikes</a>
+<section class="showcase">
+  <div class="copy">
+    <span class="eyebrow">Trusted two-wheeler dealer</span>
+    <h1>{{ shop.shopName }}</h1>
+    <p class="lead">Motorcycles and scooters for every rider. Explore our showroom, open any bike in 3D, and call us for details.</p>
+    <div class="actions">
+      <a class="btn hero-btn" href="tel:+919573936707">📞 Call now</a>
+      <a class="btn hero-btn ghost-light" href="#stock">Browse bikes ↓</a>
+    </div>
+    <ul class="facts">
+      <li><span>📍</span> {{ shop.shopAddress }}</li>
+      <li><span>📞</span> <a href="tel:+919573936707">{{ shop.shopPhone }}</a></li>
+    </ul>
   </div>
+
+  <aside class="owner-card">
+    <img class="owner-img" src="owner.jpg" [alt]="shop.shopOwner + ', owner'" loading="eager" />
+    <p class="owner-label">Owner</p>
+    <h2>{{ shop.shopOwner }}</h2>
+    <a class="owner-call" href="tel:+919573936707">📞 +91 95739 36707</a>
+  </aside>
 </section>
 
 <div class="section-title" id="stock">
@@ -18,6 +29,7 @@
 <div class="catalog">
   @for (b of bikes; track b.id) {
     <article class="card" (mousemove)="tilt($event, card)" (mouseleave)="resetTilt(card)" #card>
+      <a class="card-link" [routerLink]="['/bike', b.id]" [attr.aria-label]="'View ' + b.name + ' in 3D'"></a>
       <div class="art" [class.scooter]="b.kind === 'scooter'">
         @if (b.image) {
           <img class="photo" [src]="b.image" [alt]="b.name + ' photo'" loading="lazy" />
@@ -58,7 +70,8 @@
         </div>
         <p class="desc">{{ b.description }}</p>
         <div class="card-foot">
-          <a class="btn call-btn" href="tel:+919573936707">📞 Call for details</a>
+          <span class="view-3d">View in 3D →</span>
+          <a class="btn call-btn" href="tel:+919573936707">📞 Call</a>
         </div>
       </div>
     </article>

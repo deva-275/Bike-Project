@@ -5,9 +5,11 @@ import { LoginPage } from './pages/login/login';
 import { DashboardPage } from './pages/dashboard/dashboard';
 import { BikeListPage } from './pages/bikes/bike-list';
 import { BikeFormPage } from './pages/bikes/bike-form';
+import { BikeDetailPage } from './pages/bike-detail/bike-detail';
 
 export const routes: Routes = [
   { path: '', component: CatalogPage },
+  { path: 'bike/:id', component: BikeDetailPage },
   { path: 'admin/login', component: LoginPage },
   {
     path: 'admin',
