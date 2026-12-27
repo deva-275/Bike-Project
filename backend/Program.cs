@@ -38,7 +38,13 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 app.UseCors();
+
+// Serves the Angular website (copied into wwwroot by the Dockerfile).
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapControllers();
-app.MapGet("/", () => "BikeShop API is running.");
+// Any other address (for example /admin/bikes) returns the Angular app, so page refreshes work.
+app.MapFallbackToFile("index.html");
 
 app.Run();

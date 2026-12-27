@@ -1,9 +1,10 @@
 // Production settings. Used by `ng build`.
-// Change apiUrl to the address of your deployed .NET API (see the hosting guide).
+// Empty apiUrl = same website address. The API is served by the same container.
 export const environment = {
   production: true,
-  apiUrl: 'https://YOUR-API-NAME.onrender.com',
+  apiUrl: '',
   shopName: 'Prasad Two-Wheeler Consultancy',
-  shopPhone: '+91 00000 00000',
-  shopAddress: 'Your shop address here'
+  shopOwner: 'Karaka Durga Prasad',
+  shopPhone: '+91 95739 36707',
+  shopAddress: 'Addroad, near Big Bazaar'
 };

@@ -3,6 +3,7 @@ export const environment = {
   production: false,
   apiUrl: 'http://localhost:5080',
   shopName: 'Prasad Two-Wheeler Consultancy',
-  shopPhone: '+91 00000 00000',
-  shopAddress: 'Your shop address here'
+  shopOwner: 'Karaka Durga Prasad',
+  shopPhone: '+91 95739 36707',
+  shopAddress: 'Addroad, near Big Bazaar'
 };

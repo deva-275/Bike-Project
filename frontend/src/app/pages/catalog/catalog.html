@@ -1,39 +1,70 @@
 <section class="hero">
+  <span class="eyebrow">Trusted two-wheeler dealer</span>
   <h1>{{ shop.shopName }}</h1>
-  <p>Quality two-wheelers at fair prices. Browse what is available right now.</p>
-  <p class="contact">📞 {{ shop.shopPhone }} &nbsp;·&nbsp; 📍 {{ shop.shopAddress }}</p>
+  <p>Motorcycles and scooters for every rider. Browse our current showroom list below.</p>
+  <p class="contact">Owner: <strong>{{ shop.shopOwner }}</strong></p>
+  <p class="contact">📞 <a href="tel:+919573936707">{{ shop.shopPhone }}</a> &nbsp;·&nbsp; 📍 {{ shop.shopAddress }}</p>
+  <div class="hero-actions">
+    <a class="btn hero-btn" href="tel:+919573936707">📞 Call now</a>
+    <a class="btn hero-btn ghost-light" href="#stock">View bikes</a>
+  </div>
 </section>
 
-@if (loading()) {
-  <p class="center muted">Loading bikes…</p>
-} @else if (error()) {
-  <p class="center error">{{ error() }}</p>
-} @else if (bikes().length === 0) {
-  <p class="center muted">No bikes are available at the moment. Please check back soon.</p>
-} @else {
-  <div class="catalog">
-    @for (b of bikes(); track b.id) {
-      <article class="card">
-        @if (photo(b); as src) {
-          <img [src]="src" [alt]="b.title" loading="lazy" />
+<div class="section-title" id="stock">
+  <h2>Our bikes</h2>
+  <span>{{ bikes.length }} models</span>
+</div>
+
+<div class="catalog">
+  @for (b of bikes; track b.id) {
+    <article class="card" (mousemove)="tilt($event, card)" (mouseleave)="resetTilt(card)" #card>
+      <div class="art" [class.scooter]="b.kind === 'scooter'">
+        @if (b.image) {
+          <img class="photo" [src]="b.image" [alt]="b.name + ' photo'" loading="lazy" />
+        } @else if (b.kind === 'motorcycle') {
+          <svg viewBox="0 0 320 200" role="img" [attr.aria-label]="b.name + ' illustration'">
+            <ellipse cx="160" cy="184" rx="120" ry="7" class="shadow" />
+            <g class="wheel"><circle cx="70" cy="146" r="38" class="tyre" /><circle cx="70" cy="146" r="14" class="rim" /></g>
+            <g class="wheel"><circle cx="250" cy="146" r="38" class="tyre" /><circle cx="250" cy="146" r="14" class="rim" /></g>
+            <path d="M70 146 L128 112 L178 112 L250 146" class="frame" />
+            <line x1="250" y1="146" x2="238" y2="82" class="fork" />
+            <line x1="232" y1="82" x2="250" y2="82" class="bar" />
+            <path d="M120 102 Q152 78 188 92 L180 112 L124 112 Z" [attr.fill]="b.paint" />
+            <path d="M102 100 L142 92 L144 103 L104 108 Z" class="seat" />
+            <rect x="148" y="120" width="40" height="22" rx="5" class="engine" />
+            <path d="M156 142 L106 152" class="pipe" />
+          </svg>
         } @else {
-          <div class="no-photo">No photo</div>
+          <svg viewBox="0 0 320 200" role="img" [attr.aria-label]="b.name + ' illustration'">
+            <ellipse cx="160" cy="184" rx="120" ry="7" class="shadow" />
+            <g class="wheel"><circle cx="86" cy="150" r="30" class="tyre" /><circle cx="86" cy="150" r="11" class="rim" /></g>
+            <g class="wheel"><circle cx="236" cy="150" r="30" class="tyre" /><circle cx="236" cy="150" r="11" class="rim" /></g>
+            <path d="M86 150 L118 150 Q126 112 156 108 L200 108 Q228 112 236 150" [attr.fill]="b.paint" class="body" />
+            <path d="M226 108 Q246 112 242 140 L236 140 Z" [attr.fill]="b.paint" />
+            <path d="M118 100 Q150 90 194 100 L190 110 L120 110 Z" class="seat" />
+            <line x1="228" y1="108" x2="238" y2="66" class="bar" />
+            <line x1="224" y1="66" x2="246" y2="66" class="bar" />
+            <rect x="124" y="126" width="88" height="10" rx="4" class="floor" />
+          </svg>
         }
-        <div class="card-body">
-          <h3>{{ b.title }}</h3>
-          @if (meta(b)) {
-            <p class="muted">{{ meta(b) }}</p>
-          }
-          @if (b.description) {
-            <p>{{ b.description }}</p>
-          }
-          @if (b.askingPrice > 0) {
-            <p class="price">{{ b.askingPrice | currency:'INR':'symbol':'1.0-0':'en-IN' }}</p>
-          } @else {
-            <p class="price ask">Call for price</p>
-          }
+      </div>
+
+      <div class="card-body">
+        <p class="type">{{ b.type }}</p>
+        <h3>{{ b.name }}</h3>
+        <div class="specs">
+          <span><b>Engine</b> {{ b.engine }}</span>
+          <span><b>Colour</b> {{ b.color }}</span>
         </div>
-      </article>
-    }
-  </div>
-}
+        <p class="desc">{{ b.description }}</p>
+        <div class="card-foot">
+          <a class="btn call-btn" href="tel:+919573936707">📞 Call for details</a>
+        </div>
+      </div>
+    </article>
+  }
+</div>
+
+<footer class="shop-footer">
+  © {{ shop.shopName }} · {{ shop.shopAddress }}
+</footer>
